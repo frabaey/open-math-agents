@@ -1340,3 +1340,36 @@ end OMA.AsynchronousPrimeShifts
 
 #print axioms OMA.AsynchronousPrimeShifts.weighted_terminal_split
 #print axioms OMA.AsynchronousPrimeShifts.weighted_arbitrary_clocks_fixed_cofactor
+
+namespace OMA.AsynchronousPrimeShifts
+
+open Finset
+open scoped ArithmeticFunction.Omega
+open OMA.PrimeShiftLimit (shiftSum)
+
+/-- Independent weighted balances admit only finitely many pairwise
+coprime odd multipliers under the endpoint-count criterion. -/
+theorem weighted_coprime_chain_multipliers_finite {ι : Type*} (I : Finset ι)
+    (start : ι → ℕ) (A D s t b : ℕ) (hA : Odd A) (hD : Odd D) (hb : 0 < b)
+    (hcount : I.card ≤ Ω (A*(2^b+1)/D) + Ω (ordCompl[2] b) ∨
+      I.card ≤ Ω (A*(2^b+1)/D) + 1 ∨
+      (I.card ≤ Ω (A*(2^b+1)/D) + 2 ∧
+        ¬ (∃ u : ℕ, b = 2^u) ∧
+        ¬ (∃ u q : ℕ, q.Prime ∧ Odd q ∧ u ≠ 1 ∧ b = 2^u*q)))
+    {M : Set ℕ} (hM : M.Pairwise Nat.Coprime)
+    (hbal : ∀ m ∈ M, Odd m ∧ ∃ (p j : ι → ℕ → ℕ) (L : ι → ℕ),
+      (∀ i ∈ I, p i 0 = start i) ∧
+      (∀ i ∈ I, ∀ n ≤ L i, (p i n).Prime ∧ 2 < p i n) ∧
+      (∀ i ∈ I, ∀ n < L i, 0 < j i n ∧ p i (n+1) + 1 = 2^(j i n) * p i n) ∧
+      2^(s + ∑ i ∈ I, shiftSum (j i) (L i)) * (A * (2^(b*m)+1)) =
+        2^(t + b*m) * (D * ∏ i ∈ I, p i (L i))) :
+    M.Finite := by
+  obtain ⟨K,hK⟩ := weighted_arbitrary_clocks_fixed_cofactor I start A D s t b hA hD hb hcount
+  apply pairwise_coprime_multipliers_finite hM K
+  intro m hm
+  obtain ⟨ho,p,j,L,hstart,hprime,hstep,heq⟩ := hbal m hm
+  exact hK p j L m ho hstart hprime hstep heq
+
+end OMA.AsynchronousPrimeShifts
+
+#print axioms OMA.AsynchronousPrimeShifts.weighted_coprime_chain_multipliers_finite
